@@ -1,5 +1,4 @@
 -- For CRM
-
 CREATE TABLE silver.crm_cust_info (
     cst_id INT,
     cst_key VARCHAR(50),
@@ -14,6 +13,7 @@ CREATE TABLE silver.crm_cust_info (
 
 CREATE TABLE silver.crm_prd_info (
     prd_id INT,
+    cat_id VARCHAR(50),
     prd_key VARCHAR(50),
     prd_nm VARCHAR(100),
     prd_cost INT,
@@ -23,14 +23,13 @@ CREATE TABLE silver.crm_prd_info (
     dwh_create_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-
 CREATE TABLE silver.crm_sales_details (
     sls_ord_num VARCHAR(50),
     sls_prd_key VARCHAR(50),
     sls_cust_id INT,
-    sls_order_dt INT,
-    sls_ship_dt INT,
-    sls_due_dt INT,
+    sls_order_dt DATE,
+    sls_ship_dt DATE,
+    sls_due_dt DATE,
     sls_sales INT,
     sls_quantity INT,
     sls_price INT,
