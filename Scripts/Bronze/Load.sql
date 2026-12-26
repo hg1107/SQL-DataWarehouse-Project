@@ -1,15 +1,41 @@
--- Run from the repository root with: psql -d postgres -f Scripts/Bronze/Bronze_Load.sql
--- psql connects to datawarehouse below; \copy reads CSV files as the local user. */
--- This script appends CSV data to the bronze tables. Running it again will create
--- duplicate records unless you truncate the tables first.
+CREATE OR REPLACE PROCEDURE bronze.load_bronze(base_path TEXT DEFAULT '/absolute/path/to/repo/Datasets')
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    TRUNCATE TABLE bronze.crm_cust_info;
+    EXECUTE format(
+        'COPY bronze.crm_cust_info FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_crm/cust_info.csv'
+    );
 
+    TRUNCATE TABLE bronze.crm_prd_info;
+    EXECUTE format(
+        'COPY bronze.crm_prd_info FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_crm/prd_info.csv'
+    );
 
-\set ON_ERROR_STOP on
-\connect datawarehouse
+    TRUNCATE TABLE bronze.crm_sales_details;
+    EXECUTE format(
+        'COPY bronze.crm_sales_details FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_crm/sales_details.csv'
+    );
 
-\copy bronze.crm_cust_info FROM 'Datasets/source_crm/cust_info.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
-\copy bronze.crm_prd_info FROM 'Datasets/source_crm/prd_info.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
-\copy bronze.crm_sales_details FROM 'Datasets/source_crm/sales_details.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
-\copy bronze.erp_loc_a101 FROM 'Datasets/source_erp/LOC_A101.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
-\copy bronze.erp_cust_az12 FROM 'Datasets/source_erp/CUST_AZ12.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
-\copy bronze.erp_px_cat_g1v2 FROM 'Datasets/source_erp/PX_CAT_G1V2.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',')
+    TRUNCATE TABLE bronze.erp_loc_a101;
+    EXECUTE format(
+        'COPY bronze.erp_loc_a101 FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_erp/LOC_A101.csv'
+    );
+
+    TRUNCATE TABLE bronze.erp_cust_az12;
+    EXECUTE format(
+        'COPY bronze.erp_cust_az12 FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_erp/CUST_AZ12.csv'
+    );
+
+    TRUNCATE TABLE bronze.erp_px_cat_g1v2;
+    EXECUTE format(
+        'COPY bronze.erp_px_cat_g1v2 FROM %L WITH (FORMAT csv, HEADER true, DELIMITER '','')',
+        base_path || '/source_erp/PX_CAT_G1V2.csv'
+    );
+END;
+$$;

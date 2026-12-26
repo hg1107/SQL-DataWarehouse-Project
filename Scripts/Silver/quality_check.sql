@@ -80,3 +80,19 @@ WHERE sls_sales != sls_quantity * sls_price
     OR sls_sales IS NULL OR sls_quantity IS NULL OR sls_price IS NULL 
     OR sls_sales <= 0 OR sls_quantity <= 0 OR sls_price <= 0
 ORDER BY sls_sales, sls_quantity, sls_price;
+
+
+
+
+
+
+
+-- Quality Check for erp Customer Info Table
+-- Check for invalid dates
+SELECT
+bdate
+FROM bronze.erp_cust_az12
+WHERE bdate < '1924-01-01' OR bdate > CURRENT_DATE;
+
+SELECT DISTINCT gen
+FROM bronze.erp_cust_az12;
